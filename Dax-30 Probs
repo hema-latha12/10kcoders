@@ -1,0 +1,195 @@
+
+-- 1. Total Hospital Bill
+Total Bill = SUM(Patients[Bill Amount])
+
+-- 2. Average Age
+Average Age = AVERAGE(Patients[Age])
+
+-- 3. Total Patients
+Total Patients = COUNTROWS(Patients)
+
+-- 4. Highest Hospital Bill
+Highest Bill = MAX(Patients[Bill Amount])
+
+-- 5. Lowest Hospital Bill
+Lowest Bill = MIN(Patients[Bill Amount])
+
+-- 6. Cardiology Department Revenue
+Cardiology Revenue =
+CALCULATE(
+    [Total Bill],
+    Patients[Department] = "Cardiology"
+)
+
+-- 7. Total Female Patients
+Female Patients =
+CALCULATE(
+    [Total Patients],
+    Patients[Gender] = "Female"
+)
+
+-- 8. Emergency Admission Revenue
+Emergency Revenue =
+CALCULATE(
+    [Total Bill],
+    Patients[Admission Type] = "Emergency"
+)
+
+-- 9. Bill Amount for Age Above 50
+Revenue Age 50+ =
+CALCULATE(
+    [Total Bill],
+    Patients[Age] > 50
+)
+
+-- 10. Neurology Revenue
+Neurology Revenue =
+CALCULATE(
+    [Total Bill],
+    Patients[Department] = "Neurology"
+)
+
+-- 11. Total Bill Ignoring Department Filter
+Revenue All Departments =
+CALCULATE(
+    [Total Bill],
+    REMOVEFILTERS(Patients[Department])
+)
+
+-- 12. Total Bill Ignoring Gender Filter
+Revenue All Genders =
+CALCULATE(
+    [Total Bill],
+    REMOVEFILTERS(Patients[Gender])
+)
+
+-- 13. Department Contribution Percentage
+Department Contribution % =
+DIVIDE(
+    [Total Bill],
+    CALCULATE(
+        [Total Bill],
+        REMOVEFILTERS(Patients[Department])
+    )
+)
+
+-- 14. Department Revenue Percentage
+Department Revenue % =
+DIVIDE(
+    [Total Bill],
+    CALCULATE(
+        [Total Bill],
+        ALL(Patients[Department])
+    )
+)
+
+-- 15. Bill Amount for Age Above 40
+Revenue Age 40+ =
+CALCULATE(
+    [Total Bill],
+    Patients[Age] > 40
+)
+
+-- 16. Bill Amount for Admission Above 5 Days
+Revenue 5+ Days =
+CALCULATE(
+    [Total Bill],
+    Patients[Days Admitted] > 5
+)
+
+-- 17. Bill Amount for Rating Below 3
+Low Rating Revenue =
+CALCULATE(
+    [Total Bill],
+    Patients[Rating] < 3
+)
+
+-- 18. Male Patients Above Age 45
+Male Age 45+ Revenue =
+CALCULATE(
+    [Total Bill],
+    Patients[Gender] = "Male",
+    Patients[Age] > 45
+)
+
+-- 19. Emergency Bills Above 50000
+High Emergency Revenue =
+CALCULATE(
+    [Total Bill],
+    Patients[Admission Type] = "Emergency",
+    Patients[Bill Amount] > 50000
+)
+
+-- 20. First Three Characters of Patient Name
+First Three =
+LEFT(Patients[Patient Name], 3)
+
+-- 21. Patient Names in Uppercase
+Uppercase Name =
+UPPER(Patients[Patient Name])
+
+-- 22. Number of Characters in Patient Name
+Name Length =
+LEN(Patients[Patient Name])
+
+-- 23. Combine Patient Name and Department
+Patient Department =
+Patients[Patient Name] & " - " & Patients[Department]
+
+-- 24. Age Category
+Age Category =
+SWITCH(
+    TRUE(),
+    Patients[Age] > 60, "Senior Citizen",
+    Patients[Age] >= 40, "Middle Age",
+    "Young Patient"
+)
+
+-- 25. Payment Status
+Payment Status =
+IF(
+    Patients[Paid Amount] >= Patients[Bill Amount],
+    "Fully Paid",
+    "Pending"
+)
+
+-- 26. Bill Category
+Bill Category =
+SWITCH(
+    TRUE(),
+    Patients[Bill Amount] > 60000, "High Bill",
+    Patients[Bill Amount] >= 30000, "Medium Bill",
+    "Low Bill"
+)
+
+-- 27. Patient Priority
+Patient Priority =
+IF(
+    Patients[Admission Type] = "Emergency"
+        && Patients[Age] > 50,
+    "High Priority",
+    "Normal Priority"
+)
+
+-- 28. Pending Amount
+Pending Amount =
+MAX(
+    0,
+    Patients[Bill Amount] - Patients[Paid Amount]
+)
+
+-- 29. Payment Percentage
+Payment Percentage =
+DIVIDE(
+    Patients[Paid Amount],
+    Patients[Bill Amount],
+    0
+) * 100
+
+-- 30. Average Revenue Per Admitted Day
+Average Revenue Per Day =
+DIVIDE(
+    SUM(Patients[Bill Amount]),
+    SUM(Patients[Days Admitted]),
+    0
+)
