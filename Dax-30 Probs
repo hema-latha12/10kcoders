@@ -1,57 +1,205 @@
 
-Total Hospital Bill =
-SUM(Patients[Bill Amount])
+-- 1. Total Hospital Bill
+Total Bill =
+SUM(Hospital_Data[Bill_Amount])
 
-Average Patient Age =
-AVERAGE(Patients[Age])
+-- 2. Average Patient Age
+Average Age =
+AVERAGE(Hospital_Data[Age])
 
-Total Number of Patients =
-COUNT(Patients[Patient ID])
+-- 3. Total Number of Patients
+Total Patients =
+COUNTROWS(Hospital_Data)
 
-Highest Hospital Bill =
-MAX(Patients[Bill Amount])
+-- 4. Highest Hospital Bill
+Highest Bill =
+MAX(Hospital_Data[Bill_Amount])
 
-Lowest Hospital Bill =
-MIN(Patients[Bill Amount])
+-- 5. Lowest Hospital Bill
+Lowest Bill =
+MIN(Hospital_Data[Bill_Amount])
 
-Cardiology Total Bill =
+-- 6. Cardiology Total Bill
+Cardiology Revenue =
 CALCULATE(
-    SUM(Patients[Bill Amount]),
-    Patients[Department] = "Cardiology"
+    [Total Bill],
+    Hospital_Data[Department] = "Cardiology"
 )
 
-Total Female Patients =
+-- 7. Total Female Patients
+Female Patients =
 CALCULATE(
-    COUNT(Patients[Patient ID]),
-    Patients[Gender] = "Female"
+    COUNTROWS(Hospital_Data),
+    Hospital_Data[Gender] = "Female"
 )
 
-Emergency Total Bill =
+-- 8. Emergency Admission Revenue
+Emergency Revenue =
 CALCULATE(
-    SUM(Patients[Bill Amount]),
-    Patients[Admission Type] = "Emergency"
+    [Total Bill],
+    Hospital_Data[Admission_Type] = "Emergency"
 )
 
-Revenue Age Above 50 =
+-- 9. Revenue for Patients Above Age 50
+Revenue Age 50+ =
 CALCULATE(
-    SUM(Patients[Bill Amount]),
-    Patients[Age] > 50
+    [Total Bill],
+    Hospital_Data[Age] > 50
 )
 
-Neurology Total Amount =
+-- 10. Total Amount Collected from Neurology Patients
+Neurology Collection =
 CALCULATE(
-    SUM(Patients[Bill Amount]),
-    Patients[Department] = "Neurology"
+    SUM(Hospital_Data[Paid_Amount]),
+    Hospital_Data[Department] = "Neurology"
 )
 
-Total Bill All Departments =
+-- 11. Total Bill Ignoring Department Selection
+Revenue All Departments =
 CALCULATE(
-    SUM(Patients[Bill Amount]),
-    REMOVEFILTERS(Patients[Department])
+    [Total Bill],
+    REMOVEFILTERS(Hospital_Data[Department])
 )
 
-Total Bill All Genders =
+-- 12. Total Bill Ignoring Gender Selection
+Revenue All Genders =
 CALCULATE(
-    SUM(Patients[Bill Amount]),
-    REMOVEFILTERS(Patients[Gender])
+    [Total Bill],
+    REMOVEFILTERS(Hospital_Data[Gender])
+)
+
+-- 13. Department Contribution Percentage
+Department Contribution % =
+DIVIDE(
+    [Total Bill],
+    CALCULATE(
+        [Total Bill],
+        REMOVEFILTERS(Hospital_Data[Department])
+    ),
+    0
+)
+
+-- 14. Department Revenue Percentage Ignoring Department Filters
+Department Revenue % =
+DIVIDE(
+    [Total Bill],
+    CALCULATE(
+        [Total Bill],
+        ALL(Hospital_Data[Department])
+    ),
+    0
+)
+
+-- 15. Revenue for Patients Above Age 40
+Revenue Age 40+ =
+CALCULATE(
+    [Total Bill],
+    Hospital_Data[Age] > 40
+)
+
+-- 16. Revenue for Patients Admitted More Than 5 Days
+Revenue 5+ Days =
+CALCULATE(
+    [Total Bill],
+    Hospital_Data[Days_Admitted] > 5
+)
+
+-- 17. Revenue for Patients with Rating Below 3
+Low Rating Revenue =
+CALCULATE(
+    [Total Bill],
+    Hospital_Data[Rating] < 3
+)
+
+-- 18. Male Patients Above Age 45
+Male Age 45+ Revenue =
+CALCULATE(
+    [Total Bill],
+    Hospital_Data[Gender] = "Male",
+    Hospital_Data[Age] > 45
+)
+
+-- 19. Emergency Bills Above 50000
+High Emergency Revenue =
+CALCULATE(
+    [Total Bill],
+    Hospital_Data[Admission_Type] = "Emergency",
+    Hospital_Data[Bill_Amount] > 50000
+)
+
+-- 20. First Three Characters of Patient Name
+First Three Characters =
+LEFT(Hospital_Data[Patient_Name], 3)
+
+-- 21. Patient Names in Uppercase
+Uppercase Name =
+UPPER(Hospital_Data[Patient_Name])
+
+-- 22. Number of Characters in Patient Name
+Name Length =
+LEN(Hospital_Data[Patient_Name])
+
+-- 23. Combine Patient Name and Department
+Patient Department =
+Hospital_Data[Patient_Name]
+    & " - "
+    & Hospital_Data[Department]
+
+-- 24. Age Category
+Age Category =
+SWITCH(
+    TRUE(),
+    Hospital_Data[Age] > 60, "Senior Citizen",
+    Hospital_Data[Age] >= 40, "Middle Age",
+    "Young Patient"
+)
+
+-- 25. Payment Status
+Payment Status =
+IF(
+    Hospital_Data[Paid_Amount] >= Hospital_Data[Bill_Amount],
+    "Fully Paid",
+    "Pending"
+)
+
+-- 26. Bill Category
+Bill Category =
+SWITCH(
+    TRUE(),
+    Hospital_Data[Bill_Amount] > 60000, "High Bill",
+    Hospital_Data[Bill_Amount] >= 30000, "Medium Bill",
+    "Low Bill"
+)
+
+-- 27. Patient Priority
+Patient Priority =
+IF(
+    Hospital_Data[Admission_Type] = "Emergency"
+        && Hospital_Data[Age] > 50,
+    "High Priority",
+    "Normal Priority"
+)
+
+-- 28. Pending Amount
+Pending Amount =
+MAX(
+    0,
+    Hospital_Data[Bill_Amount]
+        - Hospital_Data[Paid_Amount]
+)
+
+-- 29. Payment Percentage
+Payment Percentage =
+DIVIDE(
+    Hospital_Data[Paid_Amount],
+    Hospital_Data[Bill_Amount],
+    0
+) * 100
+
+-- 30. Average Revenue Per Admitted Day
+Average Revenue Per Day =
+DIVIDE(
+    SUM(Hospital_Data[Bill_Amount]),
+    SUM(Hospital_Data[Days_Admitted]),
+    0
 )
