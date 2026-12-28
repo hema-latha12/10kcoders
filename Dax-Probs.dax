@@ -1,0 +1,308 @@
+
+-- =====================================================
+-- HOSPITAL MANAGEMENT SYSTEM - DAX ASSIGNMENT
+-- Table Name: Hospital_Data
+-- =====================================================
+
+
+-- ================= QUESTIONS 1-10 ===================
+
+-- 1. Total Bill Amount of All Patients
+Total Bill Amount =
+SUM(Hospital_Data[Bill_Amount])
+
+
+-- 2. Total Paid Amount Collected by Hospital
+Total Paid Amount =
+SUM(Hospital_Data[Paid_Amount])
+
+
+-- 3. Total Outstanding Amount
+Total Outstanding Amount =
+[Total Bill Amount] - [Total Paid Amount]
+
+
+-- 4. Average Bill Amount Per Patient
+Average Bill Amount =
+AVERAGEX(
+    VALUES(Hospital_Data[Patient_ID]),
+    CALCULATE(SUM(Hospital_Data[Bill_Amount]))
+)
+
+
+-- 5. Total Bill Amount for Cardiology Department
+Cardiology Bill Amount =
+CALCULATE(
+    [Total Bill Amount],
+    Hospital_Data[Department] = "Cardiology"
+)
+
+
+-- 6. Total Revenue from Emergency Patients
+Emergency Revenue =
+CALCULATE(
+    [Total Paid Amount],
+    Hospital_Data[Admission_Type] = "Emergency"
+)
+
+
+-- 7. Total Bill Amount for Patients Above Age 50
+Bill Amount Above 50 =
+CALCULATE(
+    [Total Bill Amount],
+    Hospital_Data[Age] > 50
+)
+
+
+-- 8. Total Paid Amount for Neurology Department
+Neurology Paid Amount =
+CALCULATE(
+    [Total Paid Amount],
+    Hospital_Data[Department] = "Neurology"
+)
+
+
+-- 9. Total Bill Amount for Rating Greater Than or Equal to 4
+Bill Amount Rating 4 Plus =
+CALCULATE(
+    [Total Bill Amount],
+    Hospital_Data[Rating] >= 4
+)
+
+
+-- 10. Revenue from Patients Staying More Than 5 Days
+Revenue Above 5 Days =
+CALCULATE(
+    [Total Paid Amount],
+    Hospital_Data[Days_Admitted] > 5
+)
+
+
+
+-- ================= QUESTIONS 11-20 ==================
+
+-- 11. Total Bill Amount for Male Patients
+Male Bill Amount =
+CALCULATE(
+    [Total Bill Amount],
+    Hospital_Data[Gender] = "Male"
+)
+
+
+-- 12. Total Bill Amount for Female Patients
+Female Bill Amount =
+CALCULATE(
+    [Total Bill Amount],
+    Hospital_Data[Gender] = "Female"
+)
+
+
+-- 13. Emergency Patients Whose Age Is Above 40
+Emergency Above 40 Bill =
+CALCULATE(
+    [Total Bill Amount],
+    Hospital_Data[Admission_Type] = "Emergency",
+    Hospital_Data[Age] > 40
+)
+
+
+-- 14. Outstanding Amount for Bills Above 50000
+Outstanding Above 50000 =
+CALCULATE(
+    [Total Outstanding Amount],
+    Hospital_Data[Bill_Amount] > 50000
+)
+
+
+-- 15. Total Number of Patients in Each Department
+Patients By Department =
+DISTINCTCOUNT(Hospital_Data[Patient_ID])
+
+
+-- 16. Total Hospital Revenue Year-to-Date
+-- Requires Date table and Admission_Date column
+Revenue YTD =
+TOTALYTD(
+    [Total Paid Amount],
+    'Date'[Date]
+)
+
+
+-- 17. Total Hospital Revenue Month-to-Date
+Revenue MTD =
+TOTALMTD(
+    [Total Paid Amount],
+    'Date'[Date]
+)
+
+
+-- 18. Total Hospital Revenue Quarter-to-Date
+Revenue QTD =
+TOTALQTD(
+    [Total Paid Amount],
+    'Date'[Date]
+)
+
+
+-- 19. Total Hospital Revenue Week-to-Date
+-- Week starts on Monday
+Revenue WTD =
+VAR CurrentDate =
+    MAX('Date'[Date])
+VAR WeekStart =
+    CurrentDate - WEEKDAY(CurrentDate, 2) + 1
+RETURN
+    CALCULATE(
+        [Total Paid Amount],
+        DATESBETWEEN(
+            'Date'[Date],
+            WeekStart,
+            CurrentDate
+        )
+    )
+
+
+-- 20. Hospital Revenue for Same Period Previous Year
+Revenue Previous Year =
+CALCULATE(
+    [Total Paid Amount],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+
+
+
+-- ================= QUESTIONS 21-30 ==================
+
+-- 21. Revenue and Expenses Difference Using Variables
+Revenue Expenses Difference =
+VAR TotalRevenue =
+    [Total Bill Amount]
+VAR TotalExpenses =
+    [Total Paid Amount]
+RETURN
+    TotalRevenue - TotalExpenses
+
+
+-- 22. Classify Patient Bill as Above Average or Below Average
+Bill Classification =
+VAR PatientID =
+    SELECTEDVALUE(Hospital_Data[Patient_ID])
+VAR PatientBill =
+    CALCULATE(
+        [Total Bill Amount],
+        Hospital_Data[Patient_ID] = PatientID
+    )
+VAR AverageBill =
+    CALCULATE(
+        [Average Bill Amount],
+        REMOVEFILTERS(Hospital_Data)
+    )
+RETURN
+    IF(
+        ISBLANK(PatientID),
+        BLANK(),
+        IF(
+            PatientBill > AverageBill,
+            "Above Average",
+            "Below Average"
+        )
+    )
+
+
+-- 23. Payment Status Using Variables
+Payment Status =
+VAR Outstanding =
+    [Total Outstanding Amount]
+RETURN
+    IF(
+        Outstanding > 0,
+        "Payment Pending",
+        "Fully Paid"
+    )
+
+
+-- 24. Calculated Column: Combine Patient ID and Patient Name
+Patient Details =
+Hospital_Data[Patient_ID]
+    & " - "
+    & Hospital_Data[Patient_Name]
+
+
+-- 25. Calculated Column: Combine Department and Doctor
+Department Doctor =
+Hospital_Data[Department]
+    & " - "
+    & Hospital_Data[Doctor]
+
+
+-- 26. Total Bill Amount for Patients Above Average Bill
+Revenue Above Average Bill =
+VAR AverageBill =
+    CALCULATE(
+        [Average Bill Amount],
+        REMOVEFILTERS(Hospital_Data)
+    )
+RETURN
+    CALCULATE(
+        [Total Bill Amount],
+        FILTER(
+            ALL(Hospital_Data[Patient_ID]),
+            CALCULATE([Total Bill Amount]) > AverageBill
+        )
+    )
+
+
+-- 27. Total Paid Amount for Patients Staying Above Average Days
+Paid Amount Above Average Stay =
+VAR AverageStay =
+    CALCULATE(
+        AVERAGEX(
+            VALUES(Hospital_Data[Patient_ID]),
+            CALCULATE(MAX(Hospital_Data[Days_Admitted]))
+        ),
+        REMOVEFILTERS(Hospital_Data)
+    )
+RETURN
+    CALCULATE(
+        [Total Paid Amount],
+        FILTER(
+            ALL(Hospital_Data[Patient_ID]),
+            CALCULATE(MAX(Hospital_Data[Days_Admitted])) > AverageStay
+        )
+    )
+
+
+-- 28. Percentage of Total Revenue Contributed by Each Department
+Department Revenue Percentage =
+DIVIDE(
+    [Total Paid Amount],
+    CALCULATE(
+        [Total Paid Amount],
+        REMOVEFILTERS(Hospital_Data[Department])
+    ),
+    0
+)
+
+
+-- 29. Percentage of Emergency Patients
+Emergency Patient Percentage =
+DIVIDE(
+    CALCULATE(
+        [Total Patients],
+        Hospital_Data[Admission_Type] = "Emergency"
+    ),
+    CALCULATE(
+        [Total Patients],
+        REMOVEFILTERS(Hospital_Data[Admission_Type])
+    ),
+    0
+)
+
+
+-- 30. Average Outstanding Amount Per Patient
+Average Outstanding Per Patient =
+DIVIDE(
+    [Total Outstanding Amount],
+    [Total Patients],
+    0
+)
